@@ -104,6 +104,20 @@ const getListingsByCategory = async (categoryId: string) => {
   return result;
 };
 
+const getMyListings = async (sellerId: string) => {
+  if (!ObjectId.isValid(sellerId)) {
+    throw new Error("Invalid Seller ID");
+  }
+
+  const result = await listingCollection
+    .find({
+      sellerId: new ObjectId(sellerId),
+    })
+    .toArray();
+
+  return result;
+};
+
 export default {
   loadAllListings,
   creatingListingService,
@@ -111,4 +125,5 @@ export default {
   updateSingleList,
   deleteListingService,
   getListingsByCategory,
+  getMyListings,
 };

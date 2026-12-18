@@ -155,6 +155,33 @@ const getListingsByCategory = async (req: Request, res: Response) => {
   }
 };
 
+const getMyListingsController = async (req: Request, res: Response) => {
+  try {
+    //const sellerId = req.user.id;
+    const sellerId = req.query.sellerId;
+
+    if (typeof sellerId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Seller ID is required",
+      });
+    }
+
+    const result = await listingService.getMyListings(sellerId);
+
+    res.status(200).json({
+      success: true,
+      message: "My listings retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -162,4 +189,5 @@ export default {
   updateListing,
   deleteListing,
   getListingsByCategory,
+  getMyListingsController,
 };

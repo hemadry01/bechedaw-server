@@ -178,6 +178,8 @@ const updateCategoryStatus = async(req:Request,res:Response)=>{
     }
 }
 
+
+
 export default {
   getAllCategorys,
   createCategory,
