@@ -45,8 +45,37 @@ const getSingleListing = async(id:string)=>{
     return result;
 }
 
-export default{
-    loadAllListings,
-    creatingListingService,
-    getSingleListing
+const updateSingleList = async(
+    id:string,
+    payload:Partial<CreateListingPayload>
+)=>{
+    if(!ObjectId.isValid(id)){
+        throw new Error("Invalid Listing ID");
+    }
+
+    const updateData: Partial<Listing> = {
+      ...payload,
+      updatedAt: new Date(),
+    };
+
+    if (payload.categoryId) {
+      updateData.categoryId = new ObjectId(payload.categoryId);
+    }
+
+    const result = await listingCollection.updateOne(
+        {_id:new ObjectId(id)},
+        {$set:updateData}
+    )
+
+    if(result.matchedCount === 0){
+         throw new Error("Listing not found");
+    }
+    return result;
 }
+
+export default {
+  loadAllListings,
+  creatingListingService,
+  getSingleListing,
+  updateSingleList,
+};

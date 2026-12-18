@@ -78,8 +78,35 @@ console.log("Listing ID:", req.params.id);
  }
 }
 
+const updateListing = async(req:Request,res:Response)=>{
+   try {
+     const { id } = req.params;
+
+     if (typeof id !== "string" || !ObjectId.isValid(id)) {
+       return res.status(400).json({
+         success: false,
+         message: "Invalid category ID",
+       });
+     }
+
+     const result = await listingService.updateSingleList(id, req.body);
+
+     res.status(200).json({
+       success: true,
+       message: "Listing updated successfully",
+       data: result,
+     });
+   } catch (error: any) {
+     res.status(400).json({
+       success: false,
+       message: error.message,
+     });
+   }
+}
+
 export default {
   getAllListing,
   createListingController,
-  getSingleListingController
+  getSingleListingController,
+  updateListing,
 };
