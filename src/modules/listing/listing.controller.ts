@@ -310,6 +310,23 @@ const toggleFeaturedListingController = async (req: Request, res: Response) => {
   }
 };
 
+const getPendingListingsController = async (req: Request, res: Response) => {
+  try {
+    const result = await listingService.getPendingListings();
+
+    return res.status(200).json({
+      success: true,
+      message: "Pending listings retrieved successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -322,4 +339,5 @@ export default {
   filterListingsController,
   getFeaturedListingsController,
   toggleFeaturedListingController,
+  getPendingListingsController,
 };

@@ -206,6 +206,12 @@ const toggleFeaturedListing = async (id: string) => {
   };
 };
 
+const getPendingListings = async () => {
+  const result = await listingCollection.find({ status: "pending" }).toArray();
+
+  return result;
+};
+
 export default {
   loadAllListings,
   creatingListingService,
@@ -218,4 +224,5 @@ export default {
   filterListings,
   getFeaturedListings,
   toggleFeaturedListing,
+  getPendingListings,
 };
