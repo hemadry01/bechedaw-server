@@ -118,6 +118,19 @@ const getMyListings = async (sellerId: string) => {
   return result;
 };
 
+const searchListings = async (keyword: string) => {
+  const result = await listingCollection
+    .find({
+      $or: [
+        { title: { $regex: keyword, $options: "i" } },
+        { description: { $regex: keyword, $options: "i" } },
+      ],
+    })
+    .toArray();
+
+  return result;
+};
+
 export default {
   loadAllListings,
   creatingListingService,
@@ -126,4 +139,5 @@ export default {
   deleteListingService,
   getListingsByCategory,
   getMyListings,
+  searchListings,
 };

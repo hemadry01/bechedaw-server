@@ -182,6 +182,32 @@ const getMyListingsController = async (req: Request, res: Response) => {
   }
 };
 
+const searchListingsController = async (req: Request, res: Response) => {
+  try {
+    const keyword = req.query.keyword;
+
+    if (typeof keyword !== "string" || !keyword.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Search keyword is required",
+      });
+    }
+
+    const result = await listingService.searchListings(keyword);
+
+    res.status(200).json({
+      success: true,
+      message: "Listings searched successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -190,4 +216,5 @@ export default {
   deleteListing,
   getListingsByCategory,
   getMyListingsController,
+  searchListingsController,
 };
