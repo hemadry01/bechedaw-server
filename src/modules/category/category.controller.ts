@@ -8,6 +8,30 @@ import categoryService from "./category.service.ts";
     res.send({data:category})
 }
 
+const createCategory = async(req:Request,res:Response)=>{
+    console.log("CREATE CATEGORY FUNCTION CALLED");
+    try {
+
+        console.log("POST BODY:", req.body);
+
+        const result = await categoryService.createCategory(req.body);
+        res.status(201).json({
+          success: true,
+          message: "Category created successfully",
+          data: result,
+        });
+        
+    } catch (error) {
+        
+        res.status(500).json({
+          success: false,
+          message: "Failed to create category",
+        });
+    }
+
+}
+
 export default {
-    getAllCategorys
+    getAllCategorys,
+    createCategory
 }

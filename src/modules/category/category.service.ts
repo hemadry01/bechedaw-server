@@ -8,7 +8,17 @@ const loadAllCategory = async():Promise<Category[]>=>{
     return cursor.toArray();
 }
 
+const createCategory = async (payload: Category): Promise<Category> => {
+
+    const result = await categoryCollection.insertOne(payload);
+  
+    return {
+      ...payload,
+    };
+};
+
 export default {
-    loadAllCategory
-}
+  loadAllCategory,
+  createCategory,
+};
 

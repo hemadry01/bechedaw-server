@@ -4,6 +4,6 @@ import { categoryRouter } from "../modules/category/category.route.ts";
 
 const router = Router();
 
-router.use("/category", categoryRouter);
+router.use("/categories", categoryRouter);
 
 export default router;
