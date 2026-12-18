@@ -7,6 +7,12 @@ const app: Express = express();
 
 app.use(express.json());
 
+app.use((req, _res, next) => {
+  const [path, ...query] = req.url.split("?");
+  req.url = path.replace(/\/{2,}/g, "/") + (query.length ? "?" + query.join("?") : "");
+  next();
+});
+
 app.use('/api/v1',router)
 
 

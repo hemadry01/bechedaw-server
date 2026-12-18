@@ -90,10 +90,25 @@ const deleteListingService = async (id: string) => {
   return result;
 };
 
+const getListingsByCategory = async (categoryId: string) => {
+  if (!ObjectId.isValid(categoryId)) {
+    throw new Error("Invalid Category ID");
+  }
+
+  const result = await listingCollection
+    .find({
+      categoryId: new ObjectId(categoryId),
+    })
+    .toArray();
+
+  return result;
+};
+
 export default {
   loadAllListings,
   creatingListingService,
   getSingleListing,
   updateSingleList,
   deleteListingService,
+  getListingsByCategory,
 };

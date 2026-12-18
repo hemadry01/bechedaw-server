@@ -129,10 +129,37 @@ const deleteListing = async (req: Request, res: Response) => {
   }
 };
 
+const getListingsByCategory = async (req: Request, res: Response) => {
+  try {
+    const { categoryId } = req.params;
+
+    if (typeof categoryId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Category ID",
+      });
+    }
+
+    const result = await listingService.getListingsByCategory(categoryId);
+
+    res.status(200).json({
+      success: true,
+      message: "Category listings retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
   getSingleListingController,
   updateListing,
   deleteListing,
+  getListingsByCategory,
 };
