@@ -73,9 +73,27 @@ const updateSingleList = async(
     return result;
 }
 
+const deleteListingService = async (id: string) => {
+  
+    if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Listing ID");
+  }
+
+  const result = await listingCollection.deleteOne({
+    _id: new ObjectId(id),
+  });
+
+  if (result.deletedCount === 0) {
+    throw new Error("Listing not found");
+  }
+
+  return result;
+};
+
 export default {
   loadAllListings,
   creatingListingService,
   getSingleListing,
   updateSingleList,
+  deleteListingService,
 };

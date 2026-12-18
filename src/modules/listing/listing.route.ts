@@ -7,3 +7,4 @@ listingRouter.get("/",listingController.getAllListing)
 listingRouter.post("/",listingController.createListingController);
 listingRouter.get("/:id",listingController.getSingleListingController);
 listingRouter.patch("/:id", listingController.updateListing);
+listingRouter.delete("/:id", listingController.deleteListing);
