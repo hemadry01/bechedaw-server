@@ -7,3 +7,4 @@ categoryRouter.get('/',categoryController.getAllCategorys)
 categoryRouter.post('/',categoryController.createCategory);
 categoryRouter.get("/:id",categoryController.singleCategory);
 categoryRouter.patch("/:id",categoryController.updateCategory);
+categoryRouter.delete("/:id",categoryController.deleteCategory);

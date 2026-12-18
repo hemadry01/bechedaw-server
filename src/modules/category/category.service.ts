@@ -37,10 +37,18 @@ const updateCategory = async(
   return result;
 }
 
+const deleteCategory = async(id:string)=>{
+  const result = await categoryCollection.deleteOne({
+    _id:new ObjectId(id),
+  })
+  return result;
+}
+
 export default {
   loadAllCategory,
   createCategory,
   singleCategory,
-  updateCategory
+  updateCategory,
+  deleteCategory
 };
 

@@ -99,9 +99,44 @@ const singleCategory = async(req:Request,res:Response)=>{
   }
 }
 
+const deleteCategory = async(req:Request,res:Response)=>{
+    try {
+        const { id } = req.params;
+
+         if (typeof id !== "string" || !ObjectId.isValid(id)) {
+           return res.status(400).json({
+             success: false,
+             message: "Invalid category ID",
+           });
+         }
+
+         const result = await categoryService.deleteCategory(id);
+         if (result.deletedCount === 0) {
+           return res.status(404).json({
+             success: false,
+             message: "Category not found",
+           });
+         }
+
+          res.status(200).json({
+            success: true,
+            message: "Category deleted successfully",
+          });
+
+    } catch (error) {
+        console.error("Delete Category Error:", error);
+
+        res.status(500).json({
+          success: false,
+          message: "Failed to delete category",
+        });
+    }
+}
+
 export default {
     getAllCategorys,
     createCategory,
     singleCategory,
-    updateCategory
+    updateCategory,
+    deleteCategory
 }
