@@ -19,6 +19,13 @@ const createCategory = async (payload: Category): Promise<Category> => {
     };
 };
 
+const singleCategory = async(id:string)=>{
+  const result = await categoryCollection.findOne({
+    _id:new ObjectId(id),
+  });
+  return result;
+}
+
 const updateCategory = async(
   id:string,
   payload:Partial<Category>
@@ -33,6 +40,7 @@ const updateCategory = async(
 export default {
   loadAllCategory,
   createCategory,
+  singleCategory,
   updateCategory
 };
 

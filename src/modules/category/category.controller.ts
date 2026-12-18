@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import categoryService from "./category.service.ts";
+import { ObjectId } from "mongodb";
 
 
  const getAllCategorys = async(req:Request,res:Response)=>{
@@ -62,8 +63,45 @@ const updateCategory = async(req:Request,res:Response)=>{
     }
 }
 
+const singleCategory = async(req:Request,res:Response)=>{
+  try {
+      const { id } = req.params;
+
+      if (typeof id !== "string" || !ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid category ID",
+        });
+      }
+      const result = await categoryService.singleCategory(id);
+
+      if (!result) {
+        return res.status(404).json({
+          success: false,
+          message: "Category not found",
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Category retrieved successfully",
+        data: result,
+      });
+    
+  } catch (error) {
+    
+    console.error("Get Single Category Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve category",
+    });
+  }
+}
+
 export default {
     getAllCategorys,
     createCategory,
+    singleCategory,
     updateCategory
 }
