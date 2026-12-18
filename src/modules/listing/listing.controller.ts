@@ -268,6 +268,48 @@ const filterListingsController = async (req: Request, res: Response) => {
   }
 };
 
+const getFeaturedListingsController = async (req: Request, res: Response) => {
+  try {
+    const result = await listingService.getFeaturedListings();
+
+    res.status(200).json({
+      success: true,
+      message: "Featured listings retrieved successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+const toggleFeaturedListingController = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Listing ID",
+      });
+    }
+
+    const result = await listingService.toggleFeaturedListing(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Featured status updated successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -278,4 +320,6 @@ export default {
   getMyListingsController,
   searchListingsController,
   filterListingsController,
+  getFeaturedListingsController,
+  toggleFeaturedListingController,
 };

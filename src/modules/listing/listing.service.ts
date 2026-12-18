@@ -161,6 +161,50 @@ const filterListings = async (
 
   return await listingCollection.find(filter).toArray();
 };
+const getFeaturedListings = async () => {
+  const result = await listingCollection
+    .find({
+      isFeatured: true,
+      status: "approved",
+    })
+    .toArray();
+
+  return result;
+};
+
+const toggleFeaturedListing = async (id: string) => {
+  if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Listing ID");
+  }
+
+  const listing = await listingCollection.findOne({
+    _id: new ObjectId(id),
+  });
+
+  if (!listing) {
+    throw new Error("Listing not found");
+  }
+
+  if (listing.status !== "approved") {
+    throw new Error("Only approved listings can be featured");
+  }
+
+  const newFeaturedStatus = !listing.isFeatured;
+
+  await listingCollection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        isFeatured: newFeaturedStatus,
+        updatedAt: new Date(),
+      },
+    },
+  );
+
+  return {
+    isFeatured: newFeaturedStatus,
+  };
+};
 
 export default {
   loadAllListings,
@@ -172,4 +216,6 @@ export default {
   getMyListings,
   searchListings,
   filterListings,
+  getFeaturedListings,
+  toggleFeaturedListing,
 };

@@ -12,3 +12,5 @@ listingRouter.get("/category/:categoryId",listingController.getListingsByCategor
 listingRouter.get("/:id",listingController.getSingleListingController);
 listingRouter.patch("/:id", listingController.updateListing);
 listingRouter.delete("/:id", listingController.deleteListing);
+listingRouter.get("/featured", listingController.getFeaturedListingsController);
+listingRouter.patch("/:id/featured",listingController.toggleFeaturedListingController);
