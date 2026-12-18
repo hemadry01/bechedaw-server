@@ -6,6 +6,7 @@ export const listingRouter = Router();
 listingRouter.get("/",listingController.getAllListing)
 listingRouter.post("/",listingController.createListingController);
 listingRouter.get("/search", listingController.searchListingsController);
+listingRouter.get("/filter", listingController.filterListingsController);
 listingRouter.get("/my-listings", listingController.getMyListingsController);
 listingRouter.get("/category/:categoryId",listingController.getListingsByCategory);
 listingRouter.get("/:id",listingController.getSingleListingController);

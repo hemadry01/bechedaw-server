@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 import { listingCollection, type CreateListingPayload, type Listing } from "./listing.model.ts";
 
 
@@ -131,6 +131,37 @@ const searchListings = async (keyword: string) => {
   return result;
 };
 
+const filterListings = async (
+  minPrice?: number,
+  maxPrice?: number,
+  condition?: "new" | "used",
+  location?: string,
+) => {
+  const filter: Filter<Listing> = {};
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+
+    if (minPrice !== undefined) {
+      filter.price.$gte = minPrice;
+    }
+
+    if (maxPrice !== undefined) {
+      filter.price.$lte = maxPrice;
+    }
+  }
+
+  if (condition) {
+    filter.condition = condition;
+  }
+
+  if (location) {
+    filter.location = { $regex: location, $options: "i" };
+  }
+
+  return await listingCollection.find(filter).toArray();
+};
+
 export default {
   loadAllListings,
   creatingListingService,
@@ -140,4 +171,5 @@ export default {
   getListingsByCategory,
   getMyListings,
   searchListings,
+  filterListings,
 };

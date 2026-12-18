@@ -208,6 +208,66 @@ const searchListingsController = async (req: Request, res: Response) => {
   }
 };
 
+const filterListingsController = async (req: Request, res: Response) => {
+  try {
+    const { minPrice, maxPrice, condition, location } = req.query;
+
+    const parsedMin =
+      typeof minPrice === "string" ? Number(minPrice) : undefined;
+
+    const parsedMax =
+      typeof maxPrice === "string" ? Number(maxPrice) : undefined;
+
+    if (
+      (minPrice !== undefined &&
+        (parsedMin === undefined || !Number.isFinite(parsedMin))) ||
+      (maxPrice !== undefined &&
+        (parsedMax === undefined || !Number.isFinite(parsedMax)))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid price value",
+      });
+    }
+
+    if (
+      condition !== undefined &&
+      (typeof condition !== "string" || !["new", "used"].includes(condition))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid condition",
+      });
+    }
+
+    if (location !== undefined && typeof location !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid location",
+      });
+    }
+
+    const result = await listingService.filterListings(
+      parsedMin,
+      parsedMax,
+      condition as "new" | "used" | undefined,
+      location,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Listings filtered successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message:
+        error instanceof Error ? error.message : "Failed to filter listings",
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -217,4 +277,5 @@ export default {
   getListingsByCategory,
   getMyListingsController,
   searchListingsController,
+  filterListingsController,
 };
