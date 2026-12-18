@@ -29,9 +29,24 @@ const creatingListingService = async (
     }
 };
 
-export default{
-    loadAllListings,
-    creatingListingService
+const getSingleListing = async(id:string)=>{
+
+    if(!ObjectId.isValid(id)){
+        throw new Error("Invalid Listing ID");
+    }
+
+    const result = await listingCollection.findOne({
+        _id:new ObjectId(id),
+    })
+
+    if(!result){
+        throw new Error("Listing not found");
+    }
+    return result;
 }
 
-//createListingValidation;
+export default{
+    loadAllListings,
+    creatingListingService,
+    getSingleListing
+}

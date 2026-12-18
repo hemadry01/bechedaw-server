@@ -5,3 +5,4 @@ export const listingRouter = Router();
 
 listingRouter.get("/",listingController.getAllListing)
 listingRouter.post("/",listingController.createListingController);
+listingRouter.get("/:id",listingController.getSingleListingController);

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import listingService from "./listing.service.ts";
 import createListingValidation from "./listing.validation.ts";
+import { ObjectId } from "mongodb";
 
 
 const getAllListing = async(req:Request,res:Response)=>{
@@ -47,8 +48,38 @@ const createListingController = async(req:Request,res:Response)=>{
         });
     }
 }
+const getSingleListingController = async(req:Request,res:Response)=>{
+console.log("Single Listing Controller Called");
+console.log("Listing ID:", req.params.id);
+ try {
+  const {id} = req.params;
+
+  if (typeof id !== "string" || !ObjectId.isValid(id)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid category ID",
+          });
+        }
+
+   const result = await listingService.getSingleListing(id);
+
+   res.status(200).json({
+     success: true,
+     message: "Listing retrieved successfully",
+     data: result,
+   });
+
+ } catch (error:any) {
+  console.log("Single Listing Error:", error);
+  res.status(404).json({
+    success: false,
+    message: error.message,
+  });
+ }
+}
 
 export default {
   getAllListing,
   createListingController,
+  getSingleListingController
 };
