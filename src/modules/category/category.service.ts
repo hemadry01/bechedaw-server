@@ -44,11 +44,20 @@ const deleteCategory = async(id:string)=>{
   return result;
 }
 
+const updateCategoryStatus = async(id:string,isActive:boolean)=>{
+  const result = await categoryCollection.updateOne(
+    {_id:new ObjectId(id)},
+    {$set:{isActive}}
+  );
+  return result;
+}
+
 export default {
   loadAllCategory,
   createCategory,
   singleCategory,
   updateCategory,
-  deleteCategory
+  deleteCategory,
+  updateCategoryStatus
 };
 

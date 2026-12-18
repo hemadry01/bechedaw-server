@@ -35,6 +35,7 @@ const createCategory = async(req:Request,res:Response)=>{
 const updateCategory = async(req:Request,res:Response)=>{
     try {
         const { id } = req.params;
+
         if (typeof id !== "string") {
             res.status(400).json({ 
                 success: false,
@@ -133,10 +134,58 @@ const deleteCategory = async(req:Request,res:Response)=>{
     }
 }
 
-export default {
-    getAllCategorys,
-    createCategory,
-    singleCategory,
-    updateCategory,
-    deleteCategory
+const updateCategoryStatus = async(req:Request,res:Response)=>{
+    try {
+
+        const {id} = req.params;
+        const { isActive }=req.body;
+
+         if (typeof isActive !== "boolean") {
+           return res.status(400).json({
+             success: false,
+             message: "isActive must be true or false",
+           });
+         }
+
+         if (typeof id !== "string") {
+           res.status(400).json({
+             success: false,
+             message: "Invalid category ID",
+           });
+           return;
+         }
+
+          const result = await categoryService.updateCategoryStatus(
+            id,
+            isActive,
+          );
+
+          if (result.matchedCount === 0) {
+            return res.status(404).json({
+              success: false,
+              message: "Category not found",
+            });
+          }
+
+          res.status(200).json({
+            success: true,
+            message: `Category ${isActive ? "activated" : "deactivated"} successfully`,
+          });
+        
+    } catch (error) {
+        
+        res.status(500).json({
+          success: false,
+          message: "Something went wrong",
+        });
+    }
 }
+
+export default {
+  getAllCategorys,
+  createCategory,
+  singleCategory,
+  updateCategory,
+  deleteCategory,
+  updateCategoryStatus,
+};
