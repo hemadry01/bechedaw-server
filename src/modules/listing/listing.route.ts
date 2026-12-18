@@ -4,3 +4,4 @@ import listingController from "./listing.controller.ts";
 export const listingRouter = Router();
 
 listingRouter.get("/",listingController.getAllListing)
+listingRouter.post("/",listingController.createListingController);

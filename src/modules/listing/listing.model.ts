@@ -18,4 +18,17 @@ export interface Listing {
   updatedAt: Date;
 }
 
+export type CreateListingPayload = Omit<
+  Listing,
+  | "_id"
+  | "sellerId"
+  | "status"
+  | "isFeatured"
+  | "views"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  categoryId: string;
+};
+
 export const listingCollection =db.collection<Listing>("listings");

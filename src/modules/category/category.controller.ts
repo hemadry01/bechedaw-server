@@ -10,10 +10,7 @@ import { ObjectId } from "mongodb";
 }
 
 const createCategory = async(req:Request,res:Response)=>{
-    console.log("CREATE CATEGORY FUNCTION CALLED");
     try {
-
-        console.log("POST BODY:", req.body);
 
         const result = await categoryService.createCategory(req.body);
         res.status(201).json({
