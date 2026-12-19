@@ -212,6 +212,31 @@ const getPendingListings = async () => {
   return result;
 };
 
+const updateListingStatus = async (
+  id: string,
+  status: "approved" | "rejected" | "sold",
+) => {
+  if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Listing ID");
+  }
+
+  const result = await listingCollection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        status,
+        updatedAt: new Date(),
+      },
+    },
+  );
+
+  if (result.matchedCount === 0) {
+    throw new Error("Listing not found");
+  }
+
+  return { message: `Listing status updated to ${status}` };
+};
+
 export default {
   loadAllListings,
   creatingListingService,
@@ -225,4 +250,5 @@ export default {
   getFeaturedListings,
   toggleFeaturedListing,
   getPendingListings,
+  updateListingStatus,
 };

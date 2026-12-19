@@ -15,3 +15,4 @@ listingRouter.delete("/:id", listingController.deleteListing);
 listingRouter.get("/featured", listingController.getFeaturedListingsController);
 listingRouter.patch("/:id/featured",listingController.toggleFeaturedListingController);
 listingRouter.get("/pending", listingController.getPendingListingsController);
+listingRouter.patch("/:id/status",listingController.updateListingStatusController);

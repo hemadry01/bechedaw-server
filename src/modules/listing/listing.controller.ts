@@ -327,6 +327,40 @@ const getPendingListingsController = async (req: Request, res: Response) => {
   }
 };
 
+const updateListingStatusController = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+    const { status } = req.body;
+
+    if (typeof id !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Listing ID",
+      });
+    }
+
+    if (!["approved", "rejected", "sold"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid listing status",
+      });
+    }
+
+    const result = await listingService.updateListingStatus(id, status);
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing status updated successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export default {
   getAllListing,
   createListingController,
@@ -340,4 +374,5 @@ export default {
   getFeaturedListingsController,
   toggleFeaturedListingController,
   getPendingListingsController,
+  updateListingStatusController,
 };
