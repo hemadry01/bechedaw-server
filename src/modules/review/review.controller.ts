@@ -1,0 +1,53 @@
+import type { Request, Response } from "express";
+import reviewService from "./review.service.ts";
+
+const getAllReviewController = async(req:Request,res:Response)=>{
+
+    try {
+
+        const result = await reviewService.getAllReviews();
+        return res.status(200).json({
+          success: true,
+          message: "Reviews retrieved successfully",
+          data: result,
+        });
+        
+    } catch (error:unknown) {
+         return res.status(500).json({
+           success: false,
+           message:
+             error instanceof Error ? error.message : "Something went wrong",
+         });
+    }
+}
+
+const getReviewsByListingController = async (req: Request, res: Response) => {
+  try {
+    const listingId = req.params.listingId;
+
+    if (typeof listingId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Listing ID",
+      });
+    }
+
+    const result = await reviewService.getReviewsByListing(listingId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Reviews retrieved successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
+export default {
+  getAllReviewController,
+  getReviewsByListingController,
+};
