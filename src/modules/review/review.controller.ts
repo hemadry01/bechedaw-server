@@ -71,8 +71,86 @@ const createReviewController = async (req: Request, res: Response) => {
   }
 };
 
+const getMyReviewsController = async (req: Request, res: Response) => {
+  try {
+    const reviewerId = req.body.reviewerId;
+
+    const result = await reviewService.getMyReviews(reviewerId);
+
+    return res.status(200).json({
+      success: true,
+      message: "My reviews retrieved successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
+const updateReviewController = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+    const { rating, comment } = req.body;
+
+    if (typeof id !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Review ID",
+      });
+    }
+
+    const result = await reviewService.updateReview(id, {
+      rating,
+      comment,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Review updated successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
+const deleteReviewController = async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Review ID",
+      });
+    }
+
+    const result = await reviewService.deleteReview(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Review deleted successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export default {
   getAllReviewController,
   getReviewsByListingController,
   createReviewController,
+  getMyReviewsController,
+  updateReviewController,
+  deleteReviewController,
 };

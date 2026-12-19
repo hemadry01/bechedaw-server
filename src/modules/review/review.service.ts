@@ -42,8 +42,67 @@ const createReview = async (
     };
 };
 
-export default{
-    getAllReviews,
-    getReviewsByListing,
-    createReview
-}
+const getMyReviews = async (reviewerId: string) => {
+  if (!ObjectId.isValid(reviewerId)) {
+    throw new Error("Invalid Reviewer ID");
+  }
+
+  const result = await reviewCollection
+    .find({ reviewerId: new ObjectId(reviewerId) })
+    .toArray();
+
+  return result;
+};
+
+const updateReview = async (
+  id: string,
+  payload: {
+    rating?: number;
+    comment?: string;
+  },
+) => {
+  if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Review ID");
+  }
+
+  const result = await reviewCollection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        ...payload,
+        updatedAt: new Date(),
+      },
+    },
+  );
+
+  if (result.matchedCount === 0) {
+    throw new Error("Review not found");
+  }
+
+  return { message: "Review updated successfully" };
+};
+
+const deleteReview = async (id: string) => {
+  if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Review ID");
+  }
+
+  const result = await reviewCollection.deleteOne({
+    _id: new ObjectId(id),
+  });
+
+  if (result.deletedCount === 0) {
+    throw new Error("Review not found");
+  }
+
+  return { message: "Review deleted successfully" };
+};
+
+export default {
+  getAllReviews,
+  getReviewsByListing,
+  createReview,
+  getMyReviews,
+  updateReview,
+  deleteReview,
+};
