@@ -47,7 +47,32 @@ const getReviewsByListingController = async (req: Request, res: Response) => {
   }
 };
 
+const createReviewController = async (req: Request, res: Response) => {
+  try {
+    const { listingId, rating, comment } = req.body;
+
+    const reviewerId = req.body.reviewerId;
+
+    const result = await reviewService.createReview(
+      { listingId, rating, comment },
+      reviewerId,
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Review created successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    return res.status(400).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export default {
   getAllReviewController,
   getReviewsByListingController,
+  createReviewController,
 };

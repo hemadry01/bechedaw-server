@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { reviewCollection } from "./review.model.ts"
+import { reviewCollection, type Review } from "./review.model.ts"
 
 const getAllReviews = async()=>{
     const result = await reviewCollection.find().toArray();
@@ -17,7 +17,33 @@ const getReviewsByListing = async (listingId:string) => {
     return result;
 };
 
+const createReview = async (
+  payload: {
+    listingId: string;
+    rating: number;
+    comment: string;
+  },
+  reviewerId:string
+) => {
+
+    const newReview:Review={
+        listingId: new ObjectId(payload.listingId),
+        reviewerId: new ObjectId(reviewerId),
+        rating: payload.rating,
+        comment: payload.comment,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+    }
+
+    const result = await reviewCollection.insertOne(newReview);
+    return {
+      _id: result.insertedId,
+      ...newReview,
+    };
+};
+
 export default{
     getAllReviews,
-    getReviewsByListing
+    getReviewsByListing,
+    createReview
 }
