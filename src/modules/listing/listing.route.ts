@@ -10,6 +10,7 @@ listingRouter.get("/filter", listingController.filterListingsController);
 listingRouter.get("/my-listings", listingController.getMyListingsController);
 listingRouter.get("/category/:categoryId",listingController.getListingsByCategory);
 listingRouter.get("/:id",listingController.getSingleListingController);
+listingRouter.post("/:id/view", listingController.incrementListingViewsController);
 listingRouter.patch("/:id", listingController.updateListing);
 listingRouter.delete("/:id", listingController.deleteListing);
 listingRouter.get("/featured", listingController.getFeaturedListingsController);

@@ -45,6 +45,28 @@ const getSingleListing = async(id:string)=>{
     return result;
 }
 
+/**
+ * Atomically increments a listing's view counter.
+ * Returns the updated count so the caller can display it.
+ */
+const incrementListingViews = async (id: string) => {
+    if (!ObjectId.isValid(id)) {
+        throw new Error("Invalid Listing ID");
+    }
+
+    const listing = await listingCollection.findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $inc: { views: 1 } },
+        { returnDocument: "after", projection: { views: 1 } },
+    );
+
+    if (!listing) {
+        throw new Error("Listing not found");
+    }
+
+    return { views: listing.views ?? 0 };
+};
+
 const updateSingleList = async(
     id:string,
     payload:Partial<CreateListingPayload>
@@ -241,6 +263,7 @@ export default {
   loadAllListings,
   creatingListingService,
   getSingleListing,
+  incrementListingViews,
   updateSingleList,
   deleteListingService,
   getListingsByCategory,

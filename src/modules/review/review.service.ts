@@ -1,20 +1,62 @@
 import { ObjectId } from "mongodb";
-import { reviewCollection, type Review } from "./review.model.ts"
+import { db } from "../../config/db.ts";
+import { reviewCollection, type Review } from "./review.model.ts";
 
-const getAllReviews = async()=>{
-    const result = await reviewCollection.find().toArray();
-    return result;
+type Reviewer = {
+  _id: ObjectId;
+  name?: string;
+};
+
+const userCollection = db.collection<Reviewer>("user");
+
+const FALLBACK_REVIEWER_NAME = "Bechedaw";
+
+function displayName(name?: string): string {
+  return name?.trim() || FALLBACK_REVIEWER_NAME;
 }
 
-const getReviewsByListing = async (listingId:string) => {
+/** Attaches each review's reviewer display name from the user collection. */
+async function withReviewerNames<T extends { reviewerId: ObjectId }>(
+  reviews: T[],
+) {
+  const reviewerIds = [
+    ...new Set(reviews.map((review) => String(review.reviewerId))),
+  ];
+  const names = new Map<string, string>();
 
-    if(!ObjectId.isValid(listingId)){
-        throw new Error("Invalid Listing ID");
+  if (reviewerIds.length > 0) {
+    const users = await userCollection
+      .find({ _id: { $in: reviewerIds.map((id) => new ObjectId(id)) } })
+      .project<{ _id: ObjectId; name?: string }>({ name: 1 })
+      .toArray();
+
+    for (const user of users) {
+      names.set(String(user._id), displayName(user.name));
     }
+  }
 
-    const result = await reviewCollection.find({listingId:new ObjectId(listingId)}).toArray();
+  return reviews.map((review) => ({
+    ...review,
+    reviewerName:
+      names.get(String(review.reviewerId)) ?? FALLBACK_REVIEWER_NAME,
+  }));
+}
 
-    return result;
+const getAllReviews = async () => {
+  const result = await reviewCollection.find().toArray();
+  return withReviewerNames(result);
+};
+
+const getReviewsByListing = async (listingId: string) => {
+  if (!ObjectId.isValid(listingId)) {
+    throw new Error("Invalid Listing ID");
+  }
+
+  const result = await reviewCollection
+    .find({ listingId: new ObjectId(listingId) })
+    .toArray();
+
+  return withReviewerNames(result);
 };
 
 const createReview = async (
@@ -23,23 +65,25 @@ const createReview = async (
     rating: number;
     comment: string;
   },
-  reviewerId:string
+  reviewerId: string,
 ) => {
+  const newReview: Review = {
+    listingId: new ObjectId(payload.listingId),
+    reviewerId: new ObjectId(reviewerId),
+    rating: payload.rating,
+    comment: payload.comment,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
 
-    const newReview:Review={
-        listingId: new ObjectId(payload.listingId),
-        reviewerId: new ObjectId(reviewerId),
-        rating: payload.rating,
-        comment: payload.comment,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-    }
+  const result = await reviewCollection.insertOne(newReview);
+  const reviewer = await userCollection.findOne({ _id: newReview.reviewerId });
 
-    const result = await reviewCollection.insertOne(newReview);
-    return {
-      _id: result.insertedId,
-      ...newReview,
-    };
+  return {
+    _id: result.insertedId,
+    ...newReview,
+    reviewerName: displayName(reviewer?.name),
+  };
 };
 
 const getMyReviews = async (reviewerId: string) => {
@@ -51,7 +95,7 @@ const getMyReviews = async (reviewerId: string) => {
     .find({ reviewerId: new ObjectId(reviewerId) })
     .toArray();
 
-  return result;
+  return withReviewerNames(result);
 };
 
 const updateReview = async (

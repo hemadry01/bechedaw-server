@@ -78,6 +78,35 @@ console.log("Listing ID:", req.params.id);
  }
 }
 
+const incrementListingViewsController = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    if (typeof id !== "string" || !ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Listing ID",
+      });
+    }
+
+    const result = await listingService.incrementListingViews(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Listing view recorded successfully",
+      data: result,
+    });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to record listing view";
+
+    return res.status(message === "Listing not found" ? 404 : 400).json({
+      success: false,
+      message,
+    });
+  }
+};
+
 const updateListing = async(req:Request,res:Response)=>{
    try {
      const { id } = req.params;
@@ -365,6 +394,7 @@ export default {
   getAllListing,
   createListingController,
   getSingleListingController,
+  incrementListingViewsController,
   updateListing,
   deleteListing,
   getListingsByCategory,
