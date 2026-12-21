@@ -25,6 +25,7 @@ const creatingListingService = async (
 
     const result = await listingCollection.insertOne(listing);
     return{
+        _id: result.insertedId,
         ...listing
     }
 };

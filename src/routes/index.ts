@@ -13,7 +13,7 @@ const router = Router();
 router.use("/categories", categoryRouter);
 router.use("/listings", listingRouter);
 router.use("/review",reviewRouter);
-router.use("/seller-applicatio",sellerApplicationRouter);
+router.use("/seller-application",sellerApplicationRouter);
 router.use("/orders",orderRouter);
 
 export default router;
