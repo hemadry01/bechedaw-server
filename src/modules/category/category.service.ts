@@ -31,7 +31,7 @@ const updateCategory = async(
   payload:Partial<Category>
 )=>{
   const result = await categoryCollection.updateOne(
-    {_id:new ObjectId},
+    {_id:new ObjectId(id)},
     {$set:payload}
   );
   return result;

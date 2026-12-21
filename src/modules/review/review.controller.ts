@@ -73,7 +73,7 @@ const createReviewController = async (req: Request, res: Response) => {
 
 const getMyReviewsController = async (req: Request, res: Response) => {
   try {
-    const reviewerId = req.body.reviewerId;
+    const reviewerId = (req.query.reviewerId ?? req.body?.reviewerId) as string;
 
     const result = await reviewService.getMyReviews(reviewerId);
 
@@ -93,7 +93,7 @@ const getMyReviewsController = async (req: Request, res: Response) => {
 const updateReviewController = async (req: Request, res: Response) => {
   try {
     const id = req.params.id;
-    const { rating, comment } = req.body;
+    const { rating, comment, hidden } = req.body;
 
     if (typeof id !== "string") {
       return res.status(400).json({
@@ -102,9 +102,17 @@ const updateReviewController = async (req: Request, res: Response) => {
       });
     }
 
+    if (hidden !== undefined && typeof hidden !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "Hidden must be a boolean",
+      });
+    }
+
     const result = await reviewService.updateReview(id, {
       rating,
       comment,
+      hidden,
     });
 
     return res.status(200).json({

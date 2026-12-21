@@ -8,6 +8,8 @@ export interface Review {
   reviewerId: ObjectId;
   rating: number;
   comment: string;
+  /** Hidden reviews stay stored but are not shown on listing pages. */
+  hidden?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

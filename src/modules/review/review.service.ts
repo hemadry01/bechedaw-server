@@ -53,7 +53,7 @@ const getReviewsByListing = async (listingId: string) => {
   }
 
   const result = await reviewCollection
-    .find({ listingId: new ObjectId(listingId) })
+    .find({ listingId: new ObjectId(listingId), hidden: { $ne: true } })
     .toArray();
 
   return withReviewerNames(result);
@@ -72,6 +72,7 @@ const createReview = async (
     reviewerId: new ObjectId(reviewerId),
     rating: payload.rating,
     comment: payload.comment,
+    hidden: false,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -103,17 +104,26 @@ const updateReview = async (
   payload: {
     rating?: number;
     comment?: string;
+    hidden?: boolean;
   },
 ) => {
   if (!ObjectId.isValid(id)) {
     throw new Error("Invalid Review ID");
   }
 
+  // Only set the fields that were provided; undefined keys could be
+  // serialized by the driver and overwrite stored values.
+  const changes: Partial<Pick<Review, "rating" | "comment" | "hidden">> = {};
+
+  if (payload.rating !== undefined) changes.rating = payload.rating;
+  if (payload.comment !== undefined) changes.comment = payload.comment;
+  if (payload.hidden !== undefined) changes.hidden = payload.hidden;
+
   const result = await reviewCollection.updateOne(
     { _id: new ObjectId(id) },
     {
       $set: {
-        ...payload,
+        ...changes,
         updatedAt: new Date(),
       },
     },
