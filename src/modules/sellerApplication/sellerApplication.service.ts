@@ -41,6 +41,22 @@ const getMySellerApplication = async (userId: string) => {
     .toArray();
 };
 
+const getSellerApplicationById = async (id: string) => {
+  if (!ObjectId.isValid(id)) {
+    throw new Error("Invalid Application ID");
+  }
+
+  const result = await sallerApplicationCollection.findOne({
+    _id: new ObjectId(id),
+  });
+
+  if (!result) {
+    throw new Error("Seller application not found");
+  }
+
+  return result;
+};
+
 const updateSellerApplicationStatus = async (
   id: string,
   status: "approved" | "rejected",
@@ -90,6 +106,7 @@ export default {
   getAllSellerApplications,
   createSellerApplicatio,
   getMySellerApplication,
+  getSellerApplicationById,
   updateSellerApplicationStatus,
   deleteSellerApplication
 };

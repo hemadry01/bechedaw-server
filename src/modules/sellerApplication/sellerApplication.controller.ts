@@ -66,6 +66,28 @@ const getMySellerApplicationController = async (
   }
 };
 
+const getSellerApplicationByIdController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const result = await sellerApplicationService.getSellerApplicationById(
+      req.params.id as string,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Seller application retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 const updateSellerApplicationStatusController = async (
   req: Request,
   res: Response,
@@ -121,6 +143,7 @@ export default {
   getAllSellerApplicationsController,
   createSellerApplicationController,
   getMySellerApplicationController,
+  getSellerApplicationByIdController,
   updateSellerApplicationStatusController,
   deleteSellerApplicationController
 };
