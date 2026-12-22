@@ -1,25 +1,39 @@
 import type { Request, Response } from "express";
 import listingService from "./listing.service.ts";
-import createListingValidation from "./listing.validation.ts";
+import createListingValidation, {
+  getListingsQueryValidation,
+} from "./listing.validation.ts";
 import { ObjectId } from "mongodb";
 
 
 const getAllListing = async(req:Request,res:Response)=>{
+    let query;
+
+    try {
+        query = getListingsQueryValidation(req.query);
+    } catch (error: unknown) {
+        return res.status(400).json({
+          success: false,
+          message: error instanceof Error ? error.message : "Invalid query",
+        });
+    }
+
     try {
 
-        const result = await listingService.loadAllListings();
-        res.status(200).json({
+        const result = await listingService.loadAllListings(query);
+        return res.status(200).json({
           success: true,
           message: "Listings retrieved successfully",
-          data: result,
+          data: result.data,
+          meta: result.meta,
         });
         
     } catch (error) {
         
-        res.status(500).json({
+        return res.status(500).json({
           success: false,
           message: "Failed to retrieve listings",
-          error,
+          error: error instanceof Error ? error.message : "Unknown error",
         });
     }
 
@@ -223,12 +237,15 @@ const searchListingsController = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await listingService.searchListings(keyword);
+    const query = getListingsQueryValidation(req.query);
+
+    const result = await listingService.searchListings(keyword, query);
 
     res.status(200).json({
       success: true,
       message: "Listings searched successfully",
-      data: result,
+      data: result.data,
+      meta: result.meta,
     });
   } catch (error: any) {
     res.status(400).json({
@@ -277,17 +294,21 @@ const filterListingsController = async (req: Request, res: Response) => {
       });
     }
 
+    const query = getListingsQueryValidation(req.query);
+
     const result = await listingService.filterListings(
       parsedMin,
       parsedMax,
       condition as "new" | "used" | undefined,
       location,
+      query,
     );
 
     return res.status(200).json({
       success: true,
       message: "Listings filtered successfully",
-      data: result,
+      data: result.data,
+      meta: result.meta,
     });
   } catch (error: unknown) {
     return res.status(400).json({

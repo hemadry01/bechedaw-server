@@ -1,12 +1,46 @@
-import { ObjectId, type Filter } from "mongodb";
+import { ObjectId, type Filter, type Sort } from "mongodb";
 import { listingCollection, type CreateListingPayload, type Listing } from "./listing.model.ts";
+import type { ParsedListingsQuery } from "./listing.validation.ts";
 
+/**
+ * Shared pagination/sorting for every listing list endpoint.
+ * Returns one page of documents plus a `meta` block for the client.
+ */
+const paginateListings = async (
+  filter: Filter<Listing>,
+  query: ParsedListingsQuery,
+) => {
+  const sort: Sort = { [query.sort]: query.order === "asc" ? 1 : -1 };
 
+  const [data, total] = await Promise.all([
+    listingCollection
+      .find(filter)
+      .sort(sort)
+      .skip(query.skip)
+      .limit(query.limit)
+      .toArray(),
+    listingCollection.countDocuments(filter),
+  ]);
 
-const loadAllListings = async():Promise<Listing[]>=>{
-    const result = listingCollection.find();
-    return result.toArray();
-}
+  const totalPages = Math.ceil(total / query.limit);
+
+  return {
+    data,
+    meta: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages,
+      hasNextPage: query.page < totalPages,
+      hasPrevPage: query.page > 1,
+      sort: query.sort,
+      order: query.order,
+    },
+  };
+};
+
+const loadAllListings = async (query: ParsedListingsQuery) =>
+  paginateListings({}, query);
 
 const creatingListingService = async (
     payload: CreateListingPayload,
@@ -141,24 +175,23 @@ const getMyListings = async (sellerId: string) => {
   return result;
 };
 
-const searchListings = async (keyword: string) => {
-  const result = await listingCollection
-    .find({
+const searchListings = async (keyword: string, query: ParsedListingsQuery) =>
+  paginateListings(
+    {
       $or: [
         { title: { $regex: keyword, $options: "i" } },
         { description: { $regex: keyword, $options: "i" } },
       ],
-    })
-    .toArray();
-
-  return result;
-};
+    },
+    query,
+  );
 
 const filterListings = async (
-  minPrice?: number,
-  maxPrice?: number,
-  condition?: "new" | "used",
-  location?: string,
+  minPrice: number | undefined,
+  maxPrice: number | undefined,
+  condition: "new" | "used" | undefined,
+  location: string | undefined,
+  query: ParsedListingsQuery,
 ) => {
   const filter: Filter<Listing> = {};
 
@@ -182,7 +215,7 @@ const filterListings = async (
     filter.location = { $regex: location, $options: "i" };
   }
 
-  return await listingCollection.find(filter).toArray();
+  return paginateListings(filter, query);
 };
 const getFeaturedListings = async () => {
   const result = await listingCollection

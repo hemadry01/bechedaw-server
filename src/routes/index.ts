@@ -5,6 +5,7 @@ import { reviewRouter } from "../modules/review/review.route.ts";
 import { sellerApplicationRouter } from "../modules/sellerApplication/sellerApplication.route.ts";
 import { orderRouter } from "../modules/order/order.route.ts";
 import { wishlistRouter } from "../modules/wishlist/wishlist.route.ts";
+import { userRouter } from "../modules/user/user.route.ts";
 
 
 
@@ -17,5 +18,6 @@ router.use("/review",reviewRouter);
 router.use("/seller-application",sellerApplicationRouter);
 router.use("/orders",orderRouter);
 router.use("/wishlist", wishlistRouter);
+router.use("/users", userRouter);
 
 export default router;
