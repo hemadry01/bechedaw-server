@@ -13,6 +13,8 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.use(express.urlencoded({ extended: true }));
+
 app.use('/api/v1',router)
 
 

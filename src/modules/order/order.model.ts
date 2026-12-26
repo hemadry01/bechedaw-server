@@ -10,6 +10,16 @@ export interface Order {
   quantity: number;
   totalPrice: number;
   status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+  paymentStatus?: "unpaid" | "pending" | "paid" | "failed" | "cancelled";
+  paymentMethod?: string | null;
+  transactionId?: string | null;
+  paymentValId?: string | null;
+  paymentGateway?: string | null;
+  paymentSessionKey?: string | null;
+  paymentReturnTo?: string | null;
+  paymentInitiatedAt?: string | null;
+  paymentUpdatedAt?: string | null;
+  paidAt?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

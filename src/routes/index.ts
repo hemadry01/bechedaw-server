@@ -7,6 +7,7 @@ import { orderRouter } from "../modules/order/order.route.ts";
 import { wishlistRouter } from "../modules/wishlist/wishlist.route.ts";
 import { userRouter } from "../modules/user/user.route.ts";
 import customerSupportRouter from "../modules/customerSupport/customerSupport.route.ts";
+import { paymentRouter } from "../modules/payment/payment.route.ts";
 
 
 
@@ -21,5 +22,7 @@ router.use("/orders",orderRouter);
 router.use("/wishlist", wishlistRouter);
 router.use("/users", userRouter);
 router.use("/chats", customerSupportRouter);
+router.use("/payments", paymentRouter);
+
 
 export default router;
