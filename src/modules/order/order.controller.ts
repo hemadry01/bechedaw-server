@@ -23,7 +23,9 @@ const getAllOrderController = async(req:Request,res:Response)=>{
 
 const createOrderController = async (req: Request, res: Response) => {
   try {
-    const buyerId= req.user.id;
+    const buyerId =
+      req.user?.id ??
+      (typeof req.body?.buyerId === "string" ? req.body.buyerId.trim() : "");
     const result = await orderService.createOrder(req.body, buyerId);
 
     res.status(201).json({
@@ -41,7 +43,9 @@ const createOrderController = async (req: Request, res: Response) => {
 };
 const getMyOrdersController = async (req: Request, res: Response) => {
   try {
-    const buyerId = req.user.id;
+    const buyerId =
+      req.user?.id ??
+      (typeof req.query?.buyerId === "string" ? req.query.buyerId.trim() : "");
     const result = await orderService.getMyOrders(buyerId);
 
     res.status(200).json({
@@ -61,7 +65,11 @@ const getMyOrdersController = async (req: Request, res: Response) => {
 };
 const getSellerOrdersController = async (req: Request, res: Response) => {
   try {
-    const sellerId = req.user.id;
+    const sellerId =
+      req.user?.id ??
+      (typeof req.query?.sellerId === "string"
+        ? req.query.sellerId.trim()
+        : "");
     const result = await orderService.getSellerOrders(
       sellerId
     );
@@ -84,9 +92,13 @@ const getSellerOrdersController = async (req: Request, res: Response) => {
 const getSingleOrderController = async (req: Request, res: Response) => {
   try {
     const orderId = req.params.id as string;
-    const sellerId = req.user.id;
+    const sellerId =
+      req.user?.id ??
+      (typeof req.query?.sellerId === "string"
+        ? req.query.sellerId.trim()
+        : undefined);
 
-    const result = await orderService.getSingleOrder(orderId,sellerId);
+    const result = await orderService.getSingleOrder(orderId, sellerId);
 
     res.status(200).json({
       success: true,
@@ -117,7 +129,11 @@ const updateOrderStatusController = async (req: Request, res: Response) => {
       throw new Error("Invalid Order Status");
     }
 
-    const sellerId = req.user.id;
+    const sellerId =
+      req.user?.id ??
+      (typeof req.query?.sellerId === "string"
+        ? req.query.sellerId.trim()
+        : undefined);
 
     const result = await orderService.updateOrderStatus(
       req.params.id as string,
@@ -142,7 +158,13 @@ const updateOrderStatusController = async (req: Request, res: Response) => {
 };
 const cancelOrderController = async (req: Request, res: Response) => {
   try {
-    const buyerId = req.user.id;
+    const buyerId =
+      req.user?.id ??
+      (typeof req.query?.buyerId === "string"
+        ? req.query.buyerId.trim()
+        : typeof req.body?.buyerId === "string"
+          ? req.body.buyerId.trim()
+          : undefined);
     const result = await orderService.cancelOrder(
       req.params.id as string,
       buyerId,

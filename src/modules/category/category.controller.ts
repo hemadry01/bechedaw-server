@@ -1,12 +1,39 @@
 import type { Request, Response } from "express";
 import categoryService from "./category.service.ts";
+import { getCategoriesQueryValidation } from "./category.validation.ts";
 import { ObjectId } from "mongodb";
 
 
  const getAllCategorys = async(req:Request,res:Response)=>{
-    
-    const category = await categoryService.loadAllCategory();
-    res.send({data:category})
+    let query;
+
+    try {
+      query = getCategoriesQueryValidation(req.query);
+    } catch (error: unknown) {
+      return res.status(400).json({
+        success: false,
+        message: error instanceof Error ? error.message : "Invalid query",
+      });
+    }
+
+    try {
+      const result = await categoryService.loadAllCategory(query);
+
+      return res.status(200).json({
+        success: true,
+        message: "Categories retrieved successfully",
+        data: result.data,
+        meta: result.meta,
+      });
+    } catch (error: unknown) {
+      return res.status(500).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to retrieve categories",
+      });
+    }
 }
 
 const createCategory = async(req:Request,res:Response)=>{

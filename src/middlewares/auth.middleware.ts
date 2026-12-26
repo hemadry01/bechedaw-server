@@ -5,7 +5,7 @@ import { fromNodeHeaders } from "better-auth/node";
 declare global {
   namespace Express {
     interface Request {
-      user: {
+      user?: {
         id: string;
         email: string;
         role?: string;

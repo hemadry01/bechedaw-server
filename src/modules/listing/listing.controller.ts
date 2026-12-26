@@ -42,7 +42,15 @@ const getAllListing = async(req:Request,res:Response)=>{
 const createListingController = async(req:Request,res:Response)=>{
     try {
         createListingValidation(req.body);
-        const sellerId = req.user.id;
+        const sellerId =
+          req.user?.id ??
+          (typeof req.body?.sellerId === "string"
+            ? req.body.sellerId.trim()
+            : "");
+
+        if (!sellerId || !ObjectId.isValid(sellerId)) {
+          throw new Error("Seller ID is required");
+        }
 
         const result = await listingService.creatingListingService(
           req.body,
@@ -133,7 +141,21 @@ const updateListing = async(req:Request,res:Response)=>{
        });
      }
 
-     const sellerId = req.user.id;
+     const sellerId =
+       req.user?.id ??
+       (typeof req.body?.sellerId === "string"
+         ? req.body.sellerId.trim()
+         : typeof req.query?.sellerId === "string"
+           ? req.query.sellerId.trim()
+           : "");
+
+     if (!sellerId || !ObjectId.isValid(sellerId)) {
+       return res.status(400).json({
+         success: false,
+         message: "Seller ID is required",
+       });
+     }
+
      const result = await listingService.updateSingleList(
       id, 
       req.body,
@@ -161,7 +183,21 @@ const deleteListing = async (req: Request, res: Response) => {
           message: "Invalid category ID",
         });
       }
-     const sellerId = req.user.id;
+     const sellerId =
+       req.user?.id ??
+       (typeof req.query?.sellerId === "string"
+         ? req.query.sellerId.trim()
+         : typeof req.body?.sellerId === "string"
+           ? req.body.sellerId.trim()
+           : "");
+
+     if (!sellerId || !ObjectId.isValid(sellerId)) {
+       return res.status(400).json({
+         success: false,
+         message: "Seller ID is required",
+       });
+     }
+
     const result = await listingService.deleteListingService(id,sellerId);
 
     res.status(200).json({

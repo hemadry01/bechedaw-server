@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
 import { orderCollection, type Order } from "./order.model.ts";
 import type { CreateOrderPayload } from "./order.validation.ts";
 import { listingCollection } from "../listing/listing.model.ts";
@@ -71,15 +71,22 @@ const getSellerOrders = async (sellerId: string) => {
     .find({ sellerId: new ObjectId(sellerId) })
     .toArray();
 };
-const getSingleOrder = async (id: string, sellerId: string) => {
-  if (!ObjectId.isValid(id) || !ObjectId.isValid(sellerId)) {
+const getSingleOrder = async (id: string, sellerId?: string) => {
+  if (!ObjectId.isValid(id)) {
     throw new Error("Invalid Order ID");
   }
 
-  const result = await orderCollection.findOne({
-    _id: new ObjectId(id),
-    sellerId: new ObjectId(sellerId),
-  });
+  const filter: Filter<Order> = { _id: new ObjectId(id) };
+
+  if (sellerId) {
+    if (!ObjectId.isValid(sellerId)) {
+      throw new Error("Invalid Seller ID");
+    }
+
+    filter.sellerId = new ObjectId(sellerId);
+  }
+
+  const result = await orderCollection.findOne(filter);
 
   if (!result) {
     throw new Error("Order not found");
@@ -90,17 +97,24 @@ const getSingleOrder = async (id: string, sellerId: string) => {
 const updateOrderStatus = async (
   id: string,
   status: Order["status"],
-  sellerId: string,
+  sellerId?: string,
 ) => {
   if (!ObjectId.isValid(id)) {
     throw new Error("Invalid Order ID");
   }
 
+  const filter: Filter<Order> = { _id: new ObjectId(id) };
+
+  if (sellerId) {
+    if (!ObjectId.isValid(sellerId)) {
+      throw new Error("Invalid Seller ID");
+    }
+
+    filter.sellerId = new ObjectId(sellerId);
+  }
+
   const result = await orderCollection.updateOne(
-    {
-      _id: new ObjectId(id),
-      sellerId: new ObjectId(sellerId),
-    },
+    filter,
     {
       $set: {
         status,
@@ -118,17 +132,26 @@ const updateOrderStatus = async (
   };
 };
 
-const cancelOrder = async (id: string, buyerId: string) => {
-  if (!ObjectId.isValid(id) || !ObjectId.isValid(buyerId)) {
+const cancelOrder = async (id: string, buyerId?: string) => {
+  if (!ObjectId.isValid(id)) {
     throw new Error("Invalid Order ID");
   }
 
+  const filter: Filter<Order> = {
+    _id: new ObjectId(id),
+    status: "pending",
+  };
+
+  if (buyerId) {
+    if (!ObjectId.isValid(buyerId)) {
+      throw new Error("Invalid Buyer ID");
+    }
+
+    filter.buyerId = new ObjectId(buyerId);
+  }
+
   const result = await orderCollection.updateOne(
-    {
-      _id: new ObjectId(id),
-      buyerId: new ObjectId(buyerId),
-      status: "pending",
-    },
+    filter,
     {
       $set: {
         status: "cancelled",
