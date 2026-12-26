@@ -14,7 +14,8 @@ export interface User {
   phone?: string;
   address?: string;
   bio?: string;
-  role?: "buyer" | "seller" | "admin";
+  role?: "buyer" | "seller" | "admin" | "BUY" | "SELL" | "ADMIN";
+  sellerStatus?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

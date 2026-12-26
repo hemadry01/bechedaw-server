@@ -112,7 +112,7 @@ async function markOrderPaid(
   );
 }
 
-const createPayment = async (payload: CreatePaymentPayload) => {
+export const createPayment = async (payload: CreatePaymentPayload) => {
   const orderId = cleanText(payload.orderId);
   const buyerId = cleanText(payload.buyerId);
 
@@ -209,6 +209,7 @@ const createPayment = async (payload: CreatePaymentPayload) => {
   const payment: Payment = {
     orderId: new ObjectId(orderId),
     buyerId: new ObjectId(buyerId),
+    sellerId: order.sellerId,
     amount,
     transactionId,
     paymentMethod: "sslcommerz",
@@ -425,4 +426,42 @@ export async function cancelPayment(
   return markPaymentFailedState(tranId, "cancelled", gatewayResponse);
 }
 
-export default createPayment;
+export const getAllPayments = async (): Promise<Payment[]> => {
+  return paymentCollection
+    .find({})
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
+export const getMyPayments = async (sellerId: string): Promise<Payment[]> => {
+  if (!ObjectId.isValid(sellerId)) {
+    throw new PaymentError("Invalid seller ID.", 400);
+  }
+
+  const sellerObjectId = new ObjectId(sellerId);
+  const sellerOrders = await orderCollection
+    .find({ sellerId: sellerObjectId }, { projection: { _id: 1 } })
+    .toArray();
+  const orderIds = sellerOrders.map((order) => order._id);
+
+  const filter =
+    orderIds.length > 0
+      ? {
+          $or: [
+            { sellerId: sellerObjectId },
+            { orderId: { $in: orderIds } },
+          ],
+        }
+      : { sellerId: sellerObjectId };
+
+  return paymentCollection
+    .find(filter)
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
+export default {
+  createPayment,
+  getAllPayments,
+  getMyPayments,
+};

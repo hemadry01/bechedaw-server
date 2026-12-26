@@ -1,10 +1,13 @@
 import type { Request, Response } from "express";
-import createPayment, {
+import {
   PaymentError,
   cancelPayment,
   completePayment,
+  createPayment,
   failPayment,
   findPaymentByTransactionId,
+  getAllPayments,
+  getMyPayments,
   safeReturnTo,
 } from "./payment.service.ts";
 
@@ -52,7 +55,7 @@ function frontendOrigin(): string {
 function redirectPayment(
   res: Response,
   returnTo: string | null | undefined,
-  result: CallbackResult
+  result: CallbackResult,
 ) {
   const target = new URL(safeReturnTo(returnTo), `${frontendOrigin()}/`);
   target.searchParams.set("payment", result);
@@ -69,7 +72,7 @@ function callbackResponse(
     success: boolean;
     message: string;
     data?: unknown;
-  }
+  },
 ) {
   if (options.json) {
     return res.status(options.status).json({
@@ -284,10 +287,53 @@ const paymentIpnController = async (req: Request, res: Response) => {
   }
 };
 
+const getAllPaymentsController = async (_req: Request, res: Response) => {
+  try {
+    const payments = await getAllPayments();
+
+    return res.status(200).json({
+      success: true,
+      message: "Payment transactions retrieved successfully",
+      data: payments,
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve payment transactions",
+    });
+  }
+};
+
+const getMyPaymentsController = async (req: Request, res: Response) => {
+  try {
+    const sellerId =
+      firstString(req.query?.sellerId) || firstString(req.body?.sellerId);
+
+    if (!sellerId) {
+      throw new PaymentError("Seller ID is required.", 400);
+    }
+
+    const payments = await getMyPayments(sellerId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Your payments retrieved successfully",
+      data: payments,
+    });
+  } catch (error) {
+    return res.status(errorStatus(error)).json({
+      success: false,
+      message: errorMessage(error, "Failed to retrieve payments"),
+    });
+  }
+};
+
 export default {
   createPaymentController,
   paymentSuccessController,
   paymentFailController,
   paymentCancelController,
   paymentIpnController,
+  getAllPaymentsController,
+  getMyPaymentsController,
 };

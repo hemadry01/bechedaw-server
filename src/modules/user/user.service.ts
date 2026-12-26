@@ -1,7 +1,8 @@
-import { ObjectId, type Sort } from "mongodb";
+import { ObjectId, type Filter, type Sort } from "mongodb";
 import {
   userCollection,
   type UpdateProfilePayload,
+  type User,
 } from "./user.model.ts";
 import type { ParsedUsersQuery } from "./user.validation.ts";
 
@@ -14,21 +15,42 @@ const PROFILE_PROJECTION = {
   address: 1,
   bio: 1,
   role: 1,
+  sellerStatus: 1,
   createdAt: 1,
   updatedAt: 1,
 } as const;
 
 const getAllUsers = async (query: ParsedUsersQuery) => {
   const sort: Sort = { [query.sort]: query.order === "asc" ? 1 : -1 };
+  const filter: Filter<User> = {};
+
+  if (query.search) {
+    const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(escaped, "i");
+
+    filter.$or = [
+      { name: pattern },
+      { email: pattern },
+      { phone: pattern },
+    ];
+  }
+
+  if (query.role === "BUY") {
+    filter.role = { $regex: /^(buy|buyer)$/i };
+  } else if (query.role === "SELL") {
+    filter.role = { $regex: /^(sell|seller)$/i };
+  } else if (query.role === "ADMIN") {
+    filter.role = { $regex: /^admin$/i };
+  }
 
   const [data, total] = await Promise.all([
     userCollection
-      .find({}, { projection: PROFILE_PROJECTION })
+      .find(filter, { projection: PROFILE_PROJECTION })
       .sort(sort)
       .skip(query.skip)
       .limit(query.limit)
       .toArray(),
-    userCollection.countDocuments(),
+    userCollection.countDocuments(filter),
   ]);
 
   const totalPages = Math.ceil(total / query.limit);
@@ -44,6 +66,8 @@ const getAllUsers = async (query: ParsedUsersQuery) => {
       hasPrevPage: query.page > 1,
       sort: query.sort,
       order: query.order,
+      search: query.search,
+      role: query.role,
     },
   };
 };
@@ -96,6 +120,8 @@ const updateProfile = async (id: string, payload: UpdateProfilePayload) => {
 
   return updated;
 };
+
+
 
 export default {
   getAllUsers,

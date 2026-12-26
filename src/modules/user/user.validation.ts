@@ -54,12 +54,16 @@ export const USER_SORTABLE_FIELDS = [
 
 export type UserSortField = (typeof USER_SORTABLE_FIELDS)[number];
 
+export type UserRoleFilter = "ALL" | "BUY" | "SELL" | "ADMIN";
+
 export type ParsedUsersQuery = {
   page: number;
   limit: number;
   sort: UserSortField;
   order: "asc" | "desc";
   skip: number;
+  search: string;
+  role: UserRoleFilter;
 };
 
 const parsePositiveInt = (value: unknown, field: string) => {
@@ -76,12 +80,14 @@ const parsePositiveInt = (value: unknown, field: string) => {
   return parsed;
 };
 
-/** Parses and validates ?page=&limit=&sort=&order= for the users list API. */
+/** Parses and validates ?page=&limit=&sort=&order=&search=&role= for the users list API. */
 export const getUsersQueryValidation = (query: {
   page?: unknown;
   limit?: unknown;
   sort?: unknown;
   order?: unknown;
+  search?: unknown;
+  role?: unknown;
 }): ParsedUsersQuery => {
   const page = parsePositiveInt(query.page, "Page") ?? 1;
   const limit = parsePositiveInt(query.limit, "Limit") ?? 10;
@@ -102,12 +108,31 @@ export const getUsersQueryValidation = (query: {
     throw new Error("Order must be asc or desc");
   }
 
+  const search =
+    typeof query.search === "string" ? query.search.trim().slice(0, 100) : "";
+
+  const rawRole =
+    typeof query.role === "string" ? query.role.trim().toUpperCase() : "";
+  let role: UserRoleFilter = "ALL";
+
+  if (rawRole === "BUY" || rawRole === "BUYER") {
+    role = "BUY";
+  } else if (rawRole === "SELL" || rawRole === "SELLER") {
+    role = "SELL";
+  } else if (rawRole === "ADMIN") {
+    role = "ADMIN";
+  } else if (rawRole && rawRole !== "ALL") {
+    throw new Error("Role must be one of: BUY, SELL, ADMIN");
+  }
+
   return {
     page,
     limit,
     sort,
     order,
     skip: (page - 1) * limit,
+    search,
+    role,
   };
 };
 

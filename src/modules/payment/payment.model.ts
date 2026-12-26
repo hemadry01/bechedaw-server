@@ -5,6 +5,7 @@ export interface Payment {
   _id?: ObjectId;
   orderId: ObjectId;
   buyerId: ObjectId;
+  sellerId: ObjectId;
   amount: number;
   transactionId: string;
   bankTransactionId?: string;
