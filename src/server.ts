@@ -1,16 +1,19 @@
 import app from "./app.ts";
 import { connectToMongoDB } from "./config/db.ts";
 
-const PORT = process.env.PORT || 8000;
+const PORT = Number(process.env.PORT) || 8000;
 
 async function start() {
-  await connectToMongoDB();
-  app.listen(PORT, () => {
-    console.log("Server listening on port 8000");
-  });
+  try {
+    await connectToMongoDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server listening on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  }
 }
 
-start().catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+start();
