@@ -1,0 +1,13 @@
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { betterAuth } from "better-auth";
+import { client,db } from "./db.ts";
+
+
+const auth = betterAuth({
+  baseURL: process.env.BASE_URL,
+  database:mongodbAdapter(db, {
+    client,
+  })
+});
+
+export default auth;

@@ -102,42 +102,46 @@ const incrementListingViews = async (id: string) => {
     return { views: listing.views ?? 0 };
 };
 
-const updateSingleList = async(
-    id:string,
-    payload:Partial<CreateListingPayload>
-)=>{
-    if(!ObjectId.isValid(id)){
-        throw new Error("Invalid Listing ID");
-    }
+const updateSingleList = async (
+  id: string,
+  payload: Partial<CreateListingPayload>,
+  sellerId: string,
+) => {
+   if (!ObjectId.isValid(id) || !ObjectId.isValid(sellerId)) {
+     throw new Error("Invalid Listing ID or Seller ID");
+   }
 
-    const updateData: Partial<Listing> = {
-      ...payload,
-      updatedAt: new Date(),
-    };
+  const updateData: Partial<Listing> = {
+    ...payload,
+    updatedAt: new Date(),
+  };
 
-    if (payload.categoryId) {
-      updateData.categoryId = new ObjectId(payload.categoryId);
-    }
-
-    const result = await listingCollection.updateOne(
-        {_id:new ObjectId(id)},
-        {$set:updateData}
-    )
-
-    if(result.matchedCount === 0){
-         throw new Error("Listing not found");
-    }
-    return result;
-}
-
-const deleteListingService = async (id: string) => {
-  
-    if (!ObjectId.isValid(id)) {
-    throw new Error("Invalid Listing ID");
+  if (payload.categoryId) {
+    updateData.categoryId = new ObjectId(payload.categoryId);
   }
+
+  const result = await listingCollection.updateOne(
+    {
+      _id: new ObjectId(id),
+      sellerId: new ObjectId(sellerId),
+    },
+    { $set: updateData },
+  );
+
+  if (result.matchedCount === 0) {
+    throw new Error("Listing not found");
+  }
+  return result;
+};
+
+const deleteListingService = async (id: string, sellerId: string) => {
+    if (!ObjectId.isValid(id) || !ObjectId.isValid(sellerId)) {
+      throw new Error("Invalid Listing ID or Seller ID");
+    }
 
   const result = await listingCollection.deleteOne({
     _id: new ObjectId(id),
+    sellerId: new ObjectId(sellerId),
   });
 
   if (result.deletedCount === 0) {

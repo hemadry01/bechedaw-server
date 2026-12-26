@@ -42,11 +42,11 @@ const getAllListing = async(req:Request,res:Response)=>{
 const createListingController = async(req:Request,res:Response)=>{
     try {
         createListingValidation(req.body);
+        const sellerId = req.user.id;
 
         const result = await listingService.creatingListingService(
           req.body,
-          //req.user.id,
-          req.body.sellerId,
+          sellerId,
         );
 
         res.status(201).json({
@@ -133,7 +133,11 @@ const updateListing = async(req:Request,res:Response)=>{
        });
      }
 
-     const result = await listingService.updateSingleList(id, req.body);
+     const sellerId = req.user.id;
+     const result = await listingService.updateSingleList(
+      id, 
+      req.body,
+    sellerId);
 
      res.status(200).json({
        success: true,
@@ -157,8 +161,8 @@ const deleteListing = async (req: Request, res: Response) => {
           message: "Invalid category ID",
         });
       }
-
-    const result = await listingService.deleteListingService(id);
+     const sellerId = req.user.id;
+    const result = await listingService.deleteListingService(id,sellerId);
 
     res.status(200).json({
       success: true,

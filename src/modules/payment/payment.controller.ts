@@ -306,7 +306,7 @@ const getAllPaymentsController = async (_req: Request, res: Response) => {
 
 const getMyPaymentsController = async (req: Request, res: Response) => {
   try {
-    const sellerId =
+    const sellerId = req.user.id;
       firstString(req.query?.sellerId) || firstString(req.body?.sellerId);
 
     if (!sellerId) {

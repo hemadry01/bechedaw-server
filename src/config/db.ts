@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 import 'dotenv/config';
 
-const client = new MongoClient(
+export const client = new MongoClient(
   `mongodb+srv://${process.env.DATABASE_USER}:${process.env.DATABASE_PASSWORD}@cluster0.qmg5wu5.mongodb.net/`,
 );
 export async function connectToMongoDB() {

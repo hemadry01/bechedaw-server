@@ -71,13 +71,14 @@ const getSellerOrders = async (sellerId: string) => {
     .find({ sellerId: new ObjectId(sellerId) })
     .toArray();
 };
-const getSingleOrder = async (id: string) => {
-  if (!ObjectId.isValid(id)) {
+const getSingleOrder = async (id: string, sellerId: string) => {
+  if (!ObjectId.isValid(id) || !ObjectId.isValid(sellerId)) {
     throw new Error("Invalid Order ID");
   }
 
   const result = await orderCollection.findOne({
     _id: new ObjectId(id),
+    sellerId: new ObjectId(sellerId),
   });
 
   if (!result) {
@@ -86,13 +87,20 @@ const getSingleOrder = async (id: string) => {
 
   return result;
 };
-const updateOrderStatus = async (id: string, status: Order["status"]) => {
+const updateOrderStatus = async (
+  id: string,
+  status: Order["status"],
+  sellerId: string,
+) => {
   if (!ObjectId.isValid(id)) {
     throw new Error("Invalid Order ID");
   }
 
   const result = await orderCollection.updateOne(
-    { _id: new ObjectId(id) },
+    {
+      _id: new ObjectId(id),
+      sellerId: new ObjectId(sellerId),
+    },
     {
       $set: {
         status,
@@ -110,16 +118,26 @@ const updateOrderStatus = async (id: string, status: Order["status"]) => {
   };
 };
 
-const cancelOrder = async (id: string) => {
-  if (!ObjectId.isValid(id)) {
+const cancelOrder = async (id: string, buyerId: string) => {
+  if (!ObjectId.isValid(id) || !ObjectId.isValid(buyerId)) {
     throw new Error("Invalid Order ID");
   }
 
-  const result = await orderCollection.deleteOne({
-    _id: new ObjectId(id),
-  });
+  const result = await orderCollection.updateOne(
+    {
+      _id: new ObjectId(id),
+      buyerId: new ObjectId(buyerId),
+      status: "pending",
+    },
+    {
+      $set: {
+        status: "cancelled",
+        updatedAt: new Date(),
+      },
+    },
+  );
 
-  if (result.deletedCount === 0) {
+  if (result.matchedCount === 0) {
     throw new Error("Order not found");
   }
 

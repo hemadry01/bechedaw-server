@@ -1,9 +1,13 @@
 import express, { type Express, type Request, type Response } from "express";
 import router from "./routes/index.ts";
+import { toNodeHandler } from "better-auth/node";
+import auth from "./config/auth.ts"
 
 
 
 const app: Express = express();
+
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 

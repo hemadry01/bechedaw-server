@@ -1,5 +1,6 @@
 import { Router } from "express";
 import paymentController from "./payment.controller.ts";
+import authMiddleware from "../../middlewares/auth.middleware.ts";
 
 export const paymentRouter = Router();
 
@@ -9,5 +10,9 @@ paymentRouter.post("/fail", paymentController.paymentFailController);
 paymentRouter.post("/cancel", paymentController.paymentCancelController);
 paymentRouter.post("/ipn", paymentController.paymentIpnController);
 paymentRouter.get("/all", paymentController.getAllPaymentsController);
-paymentRouter.get("/my-payments", paymentController.getMyPaymentsController);
+paymentRouter.get(
+  "/my-payments",
+  authMiddleware,
+  paymentController.getMyPaymentsController,
+);
 
