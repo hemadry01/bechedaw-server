@@ -2,18 +2,6 @@ import type { Request, Response, NextFunction } from "express";
 import  auth  from "../config/auth.ts";
 import { fromNodeHeaders } from "better-auth/node";
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: {
-        id: string;
-        email: string;
-        role?: string;
-      };
-    }
-  }
-}
-
 const authMiddleware = async (
   req: Request,
   res: Response,
