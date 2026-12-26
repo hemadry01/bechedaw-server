@@ -5,9 +5,10 @@ import { client,db } from "./db.ts";
 
 const auth = betterAuth({
   baseURL: process.env.BASE_URL,
-  database:mongodbAdapter(db, {
+  secret: process.env.BETTER_AUTH_SECRET,
+  database: mongodbAdapter(db, {
     client,
-  })
+  }),
 });
 
 export default auth;
