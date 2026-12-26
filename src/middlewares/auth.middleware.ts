@@ -1,9 +1,10 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Response, NextFunction } from "express";
+import type { RequestWithUser } from "../types/express.ts";
 import  auth  from "../config/auth.ts";
 import { fromNodeHeaders } from "better-auth/node";
 
 const authMiddleware = async (
-  req: Request,
+  req: RequestWithUser,
   res: Response,
   next: NextFunction,
 ) => {

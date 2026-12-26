@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { RequestWithUser } from "../../types/express.ts";
 import {
   PaymentError,
   cancelPayment,
@@ -304,7 +305,7 @@ const getAllPaymentsController = async (_req: Request, res: Response) => {
   }
 };
 
-const getMyPaymentsController = async (req: Request, res: Response) => {
+const getMyPaymentsController = async (req: RequestWithUser, res: Response) => {
   try {
     const sellerId =
       req.user?.id ||

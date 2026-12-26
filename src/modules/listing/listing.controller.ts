@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { RequestWithUser } from "../../types/express.ts";
 import listingService from "./listing.service.ts";
 import createListingValidation, {
   getListingsQueryValidation,
@@ -39,7 +40,7 @@ const getAllListing = async(req:Request,res:Response)=>{
 
 }
 
-const createListingController = async(req:Request,res:Response)=>{
+const createListingController = async(req:RequestWithUser,res:Response)=>{
     try {
         createListingValidation(req.body);
         const sellerId =
@@ -130,7 +131,7 @@ const incrementListingViewsController = async (req: Request, res: Response) => {
   }
 };
 
-const updateListing = async(req:Request,res:Response)=>{
+const updateListing = async(req:RequestWithUser,res:Response)=>{
    try {
      const { id } = req.params;
 
@@ -173,7 +174,7 @@ const updateListing = async(req:Request,res:Response)=>{
      });
    }
 }
-const deleteListing = async (req: Request, res: Response) => {
+const deleteListing = async (req: RequestWithUser, res: Response) => {
   try {
     const { id } = req.params;
 

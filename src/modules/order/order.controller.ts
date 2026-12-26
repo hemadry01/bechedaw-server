@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { RequestWithUser } from "../../types/express.ts";
 import orderService from "./order.service.ts";
 
 
@@ -21,7 +22,7 @@ const getAllOrderController = async(req:Request,res:Response)=>{
     }
 }
 
-const createOrderController = async (req: Request, res: Response) => {
+const createOrderController = async (req: RequestWithUser, res: Response) => {
   try {
     const buyerId =
       req.user?.id ??
@@ -41,7 +42,7 @@ const createOrderController = async (req: Request, res: Response) => {
     });
   }
 };
-const getMyOrdersController = async (req: Request, res: Response) => {
+const getMyOrdersController = async (req: RequestWithUser, res: Response) => {
   try {
     const buyerId =
       req.user?.id ??
@@ -63,7 +64,7 @@ const getMyOrdersController = async (req: Request, res: Response) => {
     });
   }
 };
-const getSellerOrdersController = async (req: Request, res: Response) => {
+const getSellerOrdersController = async (req: RequestWithUser, res: Response) => {
   try {
     const sellerId =
       req.user?.id ??
@@ -89,7 +90,7 @@ const getSellerOrdersController = async (req: Request, res: Response) => {
     });
   }
 };
-const getSingleOrderController = async (req: Request, res: Response) => {
+const getSingleOrderController = async (req: RequestWithUser, res: Response) => {
   try {
     const orderId = req.params.id as string;
     const sellerId =
@@ -113,7 +114,7 @@ const getSingleOrderController = async (req: Request, res: Response) => {
     });
   }
 };
-const updateOrderStatusController = async (req: Request, res: Response) => {
+const updateOrderStatusController = async (req: RequestWithUser, res: Response) => {
   try {
     const { status } = req.body;
 
@@ -156,7 +157,7 @@ const updateOrderStatusController = async (req: Request, res: Response) => {
     });
   }
 };
-const cancelOrderController = async (req: Request, res: Response) => {
+const cancelOrderController = async (req: RequestWithUser, res: Response) => {
   try {
     const buyerId =
       req.user?.id ??
